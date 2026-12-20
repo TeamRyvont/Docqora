@@ -105,6 +105,41 @@ jobs:
       - uses: Swatinem/rust-cache@v2
       - run: cargo test --locked --no-fail-fast -p docqora-geom -p docqora-doc -p docqora-fonts -p docqora-layout -p docqora-docx -p docqora-docbin -p docqora-formats -p docqora-render -p docqora-pdf -p docqora-engine -p docqora-mcp -p docqora-control-key -p docqora-cli
 
+  ui-test:
+    name: UI tests
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Embedded fonts (OFL)
+        uses: actions/checkout@v4
+        with:
+          repository: storytold/craft-fonts
+          ref: b076417b5880bd4154bd22f00695b1d28c6bea83
+          path: craft-fonts
+      - run: sudo apt-get update && sudo apt-get install -y --no-install-recommends pkg-config libxkbcommon-dev libxkbcommon-x11-dev libwayland-dev libx11-dev libxcb1-dev libfontconfig1-dev libdbus-1-dev libcups2-dev libssl-dev
+      - run: rustup toolchain install stable --profile minimal && rustup default stable
+      - uses: Swatinem/rust-cache@v2
+      - run: cargo test --locked --no-fail-fast -p docqora-ui-egui --lib
+
+  # Starts the installed app on a virtual screen, drives it and records its window.
+  app-check:
+    name: App check and capture
+    needs: linux
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { name: docqora-linux-x86_64, path: pkg }
+      - run: sudo apt-get update && sudo apt-get install -y xvfb ffmpeg mesa-vulkan-drivers libgl1-mesa-dri libegl1 libxkbcommon-x11-0 ./pkg/*.deb
+      - run: timeout 900 xvfb-run -a -s "-screen 0 1440x960x24" python3 tools/capture.py "$(command -v docqora)" shots work
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: docqora-capture-linux
+          path: |
+            shots
+            work/app.log
+
   release:
     name: Release
     if: startsWith(github.ref, 'refs/tags/v')
