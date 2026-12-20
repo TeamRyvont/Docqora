@@ -95,7 +95,9 @@ docqora-cli render report.docx --help # one page as a picture
 
 A straight line fits all six measured points:
 
-$$T(p) \approx 125 + 2.41\,p \ \text{ms} \qquad (R^2 = 0.9994)$$
+```math
+T(p) \approx 125 + 2.41\ p \ \text{ms} \qquad (R^2 = 0.9994)
+```
 
 So there is a fixed cost of about an eighth of a second, and then each page takes about 2.4 ms. Twice the pages take twice the time, not four times.
 
@@ -114,13 +116,17 @@ A word processor is mostly geometry: thousands of small boxes that must land in 
 
 File formats measure in different units. Layout works only in points, and everything is converted on the way in:
 
-$$1\ \text{in} = 72\ \text{pt} = 1440\ \text{twips} = 914400\ \text{EMU}$$
+```math
+1\ \text{in} = 72\ \text{pt} = 1440\ \text{twips} = 914400\ \text{EMU}
+```
 
 ### 2. Making a line reach the margin
 
 A justified line has some room left over. Docqora shares it equally between the spaces. With margin width $W$, text width $w$ and $n$ spaces, each space grows by:
 
-$$g = \frac{W - w}{n}$$
+```math
+g = \frac{W - w}{n}
+```
 
 With 18 pt left over and 12 spaces, each space grows by 1.5 pt.
 
@@ -128,7 +134,9 @@ With 18 pt left over and 12 spaces, each space grows by 1.5 pt.
 
 Sometimes the next word almost fits. Microsoft Word then shrinks the spaces a little, so Docqora must do the same or the line breaks would move. The text may run over by at most:
 
-$$r = \min\left(\frac{S}{4},\ \ w_{\text{word}}\left(0.3337 + \frac{0.215}{n}\right)\right)$$
+```math
+r = \min\left(\frac{S}{4},\ \ w_{\text{word}}\left(0.3337 + \frac{0.215}{n}\right)\right)
+```
 
 Here $S$ is the total width of the line's $n$ spaces and $w_{\text{word}}$ is the width of the word with its space. The constants come from measuring Word itself. With 13 spaces, a word may run over by 35% of its width, as long as no more than a quarter of the space width is used up.
 
@@ -136,13 +144,13 @@ Here $S$ is the total width of the line's $n$ spaces and $w_{\text{word}}$ is th
 
 Comparing documents means finding the longest run of content they share, in order:
 
-$$
+```math
 L(i,j)=
 \begin{cases}
-1+L(i+1,\,j+1) & a_i=b_j\\
-\max\big(L(i+1,\,j),\ L(i,\,j+1)\big) & a_i\neq b_j
+1+L(i+1, j+1) & a_i=b_j\\
+\max\big(L(i+1, j),\ L(i, j+1)\big) & a_i\neq b_j
 \end{cases}
-$$
+```
 
 That table needs $n \times m$ cells, which grows quickly. So the matching start and end are cut off first, the rest is done in windows of 4,000 items, and one comparison may fill 50 million cells at most. A small edit in a big document then needs only a small table.
 
@@ -154,23 +162,15 @@ Spelling suggestions are ranked by how many edits separate two words: a letter a
 
 A page picture holds at most $P_{\max} = 10^8$ pixels. A larger request is scaled by:
 
-$$s = \sqrt{\frac{P_{\max}}{w \cdot h}}$$
+```math
+s = \sqrt{\frac{P_{\max}}{w \cdot h}}
+```
 
 A request for 20,000 × 20,000 pixels gives $s = 0.5$, so it becomes 10,000 × 10,000 and keeps its shape.
 
 ## Where the speed comes from
 
-```mermaid
-flowchart LR
-    A[You type] --> B[Command changes one block]
-    B --> C{Paragraph seen before?}
-    C -- yes --> D[Reuse its lines]
-    C -- no --> E[Shape text and break lines]
-    D --> F[Place on pages]
-    E --> F
-    F --> G[Screen]
-    F --> H[PDF or picture]
-```
+![When you type, one block changes. Paragraphs seen before reuse their lines, the rest are shaped again, and both are placed on pages](docs/images/editing.svg)
 
 | Optimization | What it does for you |
 |---|---|
@@ -199,20 +199,9 @@ Every code change pushed to `main` now builds the macOS and Linux packages and r
 
 ## How it is built
 
-```mermaid
-flowchart TB
-    UI[Window and ribbon] --> EN[Engine: commands, undo, files]
-    CLI[docqora-cli] --> EN
-    EN --> LA[Layout: lines, tables, pages]
-    EN --> IO[Word, OpenDocument, RTF, HTML, Markdown, LaTeX]
-    LA --> FO[Fonts and text shaping]
-    LA --> RE[Drawing]
-    LA --> PDF[PDF export]
-    IO --> DOC[(Document model)]
-    LA --> DOC
-```
+![The window and docqora-cli both use the engine. The engine uses layout and the file formats, layout uses fonts, drawing and PDF export, and every part shares the document model](docs/images/architecture.svg)
 
-Each box is a separate Rust crate, about 500,000 lines in all with 8,128 tests. Unsafe Rust is forbidden in all of Docqora's own crates.
+Each part is its own Rust crate or group of crates: about 500,000 lines in all, with 8,128 tests. Unsafe Rust is forbidden in all of Docqora's own crates.
 
 ## Download
 
