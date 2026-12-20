@@ -61,7 +61,7 @@ jobs:
       matrix:
         arch: [aarch64, x86_64]
     name: macOS ${{ matrix.arch }}
-    runs-on: macos-14
+    runs-on: macos-15
     steps:
       - uses: actions/checkout@v4
       - run: rustup toolchain install stable --profile minimal && rustup default stable && rustup target add ${{ matrix.arch }}-apple-darwin
