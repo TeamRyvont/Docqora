@@ -1,0 +1,19 @@
+[package]
+name = "craft-flags"
+version = "0.1.0"
+edition = "2024"
+license = "MIT OR Apache-2.0"
+rust-version = "1.95"
+repository = "https://github.com/storytold/craft-libs"
+description = "Feature flags shared by the Craft apps and the ArtCraft Launcher: one per-user file, an environment override, off by default"
+
+[dependencies]
+toml_edit = { version = "0.25" }
+
+[target.'cfg(not(target_arch = "wasm32"))'.dependencies]
+craft-atomic = { git = "https://github.com/storytold/craft-libs", rev = "823197fcff9ec689f6e09abca9d6976f64f06f84" }
+dirs = "7"
+
+[lib]
+test = false
+doctest = false

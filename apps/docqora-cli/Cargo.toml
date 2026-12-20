@@ -1,0 +1,41 @@
+[package]
+name = "docqora-cli"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish = false
+description = "Docqora command line: convert, inspect, render, run commands, MCP server"
+
+[lib]
+path = "src/lib.rs"
+
+[[bin]]
+name = "docqora-cli"
+path = "src/main.rs"
+
+[lints]
+workspace = true
+
+[dependencies]
+docqora-doc = { workspace = true }
+docqora-engine = { workspace = true }
+docqora-render = { workspace = true }
+docqora-mcp = { workspace = true }
+docqora-zotero = { workspace = true }
+docqora-validate = { workspace = true }
+serde_json = { workspace = true }
+sys-locale = "0.3"
+# The system region's decimal mark (craft-i18n); already in the graph through docqora-mcp.
+craft = { workspace = true }
+thiserror = { workspace = true }
+clap = { workspace = true }
+
+[dev-dependencies]
+craft-image-codecs = { workspace = true }
+docqora-fonts = { workspace = true }
+docqora-geom = { workspace = true, features = ["image"] }
+image = { workspace = true }
+craft-zip = { workspace = true }
+# The completions and man pages (examples/man-and-completions.rs), generated from the clap definition.
+clap_complete = { workspace = true }
+clap_mangen = { workspace = true }

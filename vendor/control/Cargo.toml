@@ -1,0 +1,31 @@
+[package]
+name = "craft-control"
+description = "The control channel any app may share: token files, the loopback server, and its requests; no UI toolkit"
+version = "0.1.0"
+edition = "2024"
+license = "MIT OR Apache-2.0"
+rust-version = "1.95"
+repository = "https://github.com/storytold/craft-libs"
+
+[features]
+default = []
+agents = ["dep:craft-ai-agents", "dep:craft-atomic", "dep:craft-flags", "dep:dirs", "dep:log"]
+
+[dependencies]
+serde = { version = "1", features = ["derive"] }
+serde_json = { version = "1" }
+
+[target.'cfg(not(target_arch = "wasm32"))'.dependencies]
+craft-control-protocol = { git = "https://github.com/storytold/craft-libs", rev = "823197fcff9ec689f6e09abca9d6976f64f06f84" }
+craft-ai-agents = { git = "https://github.com/storytold/craft-ai-integrations", rev = "d94a3593adcff504eaaad9e5aee4c84fd2f07a72", optional = true }
+craft-atomic = { git = "https://github.com/storytold/craft-libs", rev = "823197fcff9ec689f6e09abca9d6976f64f06f84", optional = true }
+craft-flags = { git = "https://github.com/storytold/craft-libs", rev = "823197fcff9ec689f6e09abca9d6976f64f06f84", optional = true }
+dirs = { version = "7", optional = true }
+log = { version = "0.4", optional = true }
+
+[target.'cfg(windows)'.dependencies]
+craft-platform = { git = "https://github.com/storytold/craft-libs", rev = "823197fcff9ec689f6e09abca9d6976f64f06f84" }
+
+[lib]
+test = false
+doctest = false

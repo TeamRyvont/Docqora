@@ -1,0 +1,21 @@
+[package]
+name = "docqora-zotero"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "Docqora Zotero integration: Zotero's word-processor wire protocol, answered against an engine Session"
+
+[lints]
+workspace = true
+
+[dependencies]
+docqora-doc = { workspace = true }
+docqora-engine = { workspace = true }
+docqora-formats = { workspace = true }
+serde_json = { workspace = true }
+thiserror = { workspace = true }
+log = { workspace = true }
+
+[dev-dependencies]
+docqora-docx = { workspace = true }
+proptest = { workspace = true }

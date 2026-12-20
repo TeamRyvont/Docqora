@@ -1,0 +1,120 @@
+{
+  "schema": "craft-design-theme",
+  "schema_version": 1,
+  "id": "craft.artcraft",
+  "name": "Ryvont",
+  "version": 1,
+  "variants": "both",
+  "contrast_intent": "standard",
+  "seeds": {
+    "accent": "#78adf6",
+    "neutral": "#535353",
+    "status": {
+      "bad": "#ff8080",
+      "good": "#85dc6a",
+      "info": "#78adf6",
+      "warn": "#e8b046"
+    }
+  },
+  "shape": null,
+  "light": {
+    "accent.soft": "#d6d6d6",
+    "accent.solid": "#378ef0",
+    "accent.text": "#1062c4",
+    "caption.close_hover": "#c42b1c",
+    "caption.close_text": "#ffffff",
+    "line.border": "#d6d6d6",
+    "line.control_edge": "#bababa",
+    "line.divider": "#d6d6d6",
+    "line.knob_edge": "#282828",
+    "state.hover": "#e2e2e2",
+    "state.pressed": "#cecece",
+    "state.selected": "#cccccc",
+    "surface.background": "#e2e2e2",
+    "surface.canvas": "#d6d6d6",
+    "surface.panel": "#f0f0f0",
+    "surface.sunken": "#ffffff",
+    "text.faint": "#585858",
+    "text.muted": "#404040",
+    "text.normal": "#141414",
+    "text.on_accent": "#ffffff"
+  },
+  "dark": {
+    "accent.soft": "#6e6e6e",
+    "accent.solid": "#378ef0",
+    "caption.close_hover": "#c42b1c",
+    "caption.close_text": "#ffffff",
+    "line.border": "#424242",
+    "line.control_edge": "#686868",
+    "line.divider": "#3e3e3e",
+    "line.knob_edge": "#282828",
+    "state.hover": "#626262",
+    "state.pressed": "#707070",
+    "state.selected": "#6b6b6b",
+    "surface.background": "#424242",
+    "surface.canvas": "#282828",
+    "surface.panel": "#535353",
+    "surface.raised": "#5e5e5e",
+    "surface.sunken": "#454545",
+    "text.faint": "#c8c8c8",
+    "text.muted": "#dfdfdf",
+    "text.normal": "#eeeeee",
+    "text.on_accent": "#ffffff"
+  },
+  "high_contrast": {
+    "dark": {
+      "surface.raised": "#595959"
+    }
+  },
+  "apps": {
+    "docqora": {
+      "shape": {
+        "button_radius": 8
+      },
+      "light": {
+        "accent.soft": "#d3f0eb",
+        "accent.solid": "#0f766e",
+        "accent.text": "#0b5f59",
+        "line.border": "#dde5e4",
+        "line.control_edge": "#7f8c8a",
+        "line.divider": "#dde5e4",
+        "state.hover": "#e3ebea",
+        "state.pressed": "#d0dcda",
+        "surface.background": "#f7faf9",
+        "surface.canvas": "#e4ebea",
+        "surface.chrome": "#ecf2f1",
+        "surface.panel": "#ffffff",
+        "text.disabled": "#a3adab",
+        "text.faint": "#566361",
+        "text.muted": "#46524f",
+        "text.normal": "#1b2625",
+        "text.on_accent": "#ffffff"
+      },
+      "dark": {
+        "accent.soft": "#164e49",
+        "accent.solid": "#2dd4bf",
+        "accent.text": "#5eead4",
+        "line.border": "#2b3836",
+        "line.control_edge": "#738480",
+        "line.divider": "#2b3836",
+        "state.hover": "#2a3836",
+        "state.pressed": "#374846",
+        "surface.background": "#18211f",
+        "surface.canvas": "#0b100f",
+        "surface.chrome": "#101716",
+        "surface.panel": "#1c2624",
+        "surface.raised": "#263230",
+        "text.disabled": "#61706d",
+        "text.faint": "#b3c0bd",
+        "text.muted": "#cbd6d3",
+        "text.normal": "#ecf3f1",
+        "text.on_accent": "#062b27"
+      },
+      "high_contrast": {
+        "dark": {
+          "surface.raised": "#263230"
+        }
+      }
+    }
+  }
+}

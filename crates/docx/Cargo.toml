@@ -1,0 +1,27 @@
+[package]
+name = "docqora-docx"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "Docqora DOCX (OOXML WordprocessingML) reader and writer"
+
+[lints]
+workspace = true
+
+[dependencies]
+craft-docx = { workspace = true }
+craft-wordmodel = { workspace = true }
+docqora-doc = { workspace = true }
+craft-xml = { workspace = true }
+serde = { workspace = true }
+serde_json = { workspace = true }
+log = { workspace = true }
+
+[dev-dependencies]
+docqora-doc = { workspace = true, features = ["test-support"] }
+docqora-geom = { workspace = true, features = ["image"] }
+base64 = { workspace = true }
+cfb = { workspace = true }
+proptest = { workspace = true }
+image = { workspace = true }
+craft-zip = { workspace = true }

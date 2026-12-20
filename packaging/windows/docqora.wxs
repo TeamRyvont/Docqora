@@ -1,0 +1,149 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Wix xmlns="http://wixtoolset.org/schemas/v4/wxs" xmlns:ui="http://wixtoolset.org/schemas/v4/wxs/ui">
+  <?ifndef HasCraftFontLicences ?>
+  <?define HasCraftFontLicences=0 ?>
+  <?endif?>
+  <Package Name="Docqora" Manufacturer="Ryvont" Version="$(var.Version)" UpgradeCode="979FAF79-1393-450A-B83F-0944C217E89D" Scope="perUserOrMachine" Compressed="yes" Language="1033">
+    <SummaryInformation Description="Docqora word processor" Manufacturer="Ryvont" />
+    <?include $(sys.SOURCEFILEDIR)install-policy.wxi?>
+    <!-- Same-version upgrades let successive pre-releases of one X.Y.Z replace each other
+         (MSI versions are numeric, so 1.2.3-rc.1 and 1.2.3-rc.2 are both 1.2.3). -->
+    <MajorUpgrade AllowSameVersionUpgrades="yes" DowngradeErrorMessage="A newer version of Docqora is already installed." />
+    <MediaTemplate EmbedCab="yes" CompressionLevel="high" />
+
+    <Icon Id="DocqoraIcon.ico" SourceFile="$(var.IconPath)" />
+    <Property Id="ARPPRODUCTICON" Value="DocqoraIcon.ico" />
+    <Property Id="ARPURLINFOABOUT" Value="https://github.com/TeamRyvont/Docqora" />
+    <Property Id="ARPURLUPDATEINFO" Value="https://github.com/TeamRyvont/Docqora" />
+    <Property Id="ARPHELPLINK" Value="https://github.com/TeamRyvont/Docqora/issues" />
+
+    <!-- Installer UI (#198): WixUI_Minimal is welcome + license, progress, then a finish page so
+         people can see the install worked. Its dialogs and bitmaps are WiX's own
+         (WixToolset.UI.wixext); package.ps1 builds the license RTF from LICENSE-MIT and
+         LICENSE-APACHE. The finish page offers to launch Docqora (ticked by default) through
+         WixShellExec (WixToolset.Util.wixext); silent installs (/qn) never show it. -->
+    <WixVariable Id="WixUILicenseRtf" Value="$(var.LicenseRtf)" />
+    <Property Id="WIXUI_EXITDIALOGOPTIONALCHECKBOXTEXT" Value="Launch Docqora" />
+    <Property Id="WIXUI_EXITDIALOGOPTIONALCHECKBOX" Value="1" />
+    <Property Id="WixShellExecTarget" Value="[#DocqoraExe]" />
+    <CustomAction Id="LaunchDocqora" BinaryRef="Wix4UtilCA_$(sys.BUILDARCHSHORT)" DllEntry="WixShellExec" Impersonate="yes" Return="ignore" />
+    <UI>
+      <ui:WixUI Id="WixUI_Minimal" />
+      <Publish Dialog="ExitDialog" Control="Finish" Event="DoAction" Value="LaunchDocqora" Condition="WIXUI_EXITDIALOGOPTIONALCHECKBOX = 1 AND NOT Installed" />
+    </UI>
+
+    <StandardDirectory Id="ProgramFiles6432Folder">
+      <Directory Id="CraftSuiteFolder" Name="Ryvont">
+        <Directory Id="INSTALLFOLDER" Name="Docqora" />
+      </Directory>
+    </StandardDirectory>
+    <StandardDirectory Id="ProgramMenuFolder" />
+
+    <Feature Id="Main" Title="Docqora" Level="1">
+      <ComponentGroupRef Id="AppNotices" />
+      <?if $(var.HasCraftFontLicences) = 1 ?>
+      <ComponentGroupRef Id="CraftFontLicences" />
+      <?endif?>
+      <ComponentGroupRef Id="DocqoraFiles" />
+    </Feature>
+  </Package>
+
+  <Fragment>
+    <ComponentGroup Id="AppNotices" Directory="INSTALLFOLDER">
+      <Files Include="$(var.AppNoticesDir)\**" />
+    </ComponentGroup>
+    <?if $(var.HasCraftFontLicences) = 1 ?>
+    <ComponentGroup Id="CraftFontLicences" Directory="INSTALLFOLDER">
+      <Files Include="$(var.DocsDir)\**" />
+    </ComponentGroup>
+    <?endif?>
+    <ComponentGroup Id="DocqoraFiles" Directory="INSTALLFOLDER">
+      <Component Id="DocqoraApp" Guid="D1809B1A-B46A-4ACE-889E-E626BFD3D504">
+        <File Id="DocqoraExe" Source="$(var.BinDir)\docqora.exe" KeyPath="yes">
+          <Shortcut Id="StartMenuShortcut" Directory="ProgramMenuFolder" Name="Docqora" Description="Docqora word processor" WorkingDirectory="INSTALLFOLDER" Advertise="yes" Icon="DocqoraIcon.ico" IconIndex="0" />
+        </File>
+
+        <RegistryValue Root="HKMU" Key="Software\Microsoft\Windows\CurrentVersion\App Paths\docqora.exe" Value="[#DocqoraExe]" Type="string" />
+      <RegistryValue Root="HKMU" Key="Software\Docqora" Name="InstallDir" Value="[INSTALLFOLDER]" Type="string" />
+      </Component>
+
+      <!-- File associations (#295). Each document type gets a Docqora ProgId (name, icon, open
+           command) and is listed under the extension's OpenWithProgids, so Docqora shows in
+           Explorer's "Open with". The Word, RTF and ODT types are also Docqora's Capabilities
+           (RegisteredApplications), so it appears in Settings › Default apps, where the user
+           makes it the default (File › Options › General opens that page). Nothing here sets an
+           extension's default: the installer never takes over .docx from another app. Markdown and
+           plain text are only "Open with" candidates. Removed again on uninstall. -->
+      <Component Id="DocqoraFileTypes" Guid="54DDAA31-B01D-413C-9E7B-3B7EC12F9C70">
+        <RegistryValue Root="HKMU" Key="Software\RegisteredApplications" Name="Docqora" Value="Software\Docqora\Capabilities" Type="string" KeyPath="yes" />
+        <RegistryValue Root="HKMU" Key="Software\Docqora\Capabilities" Name="ApplicationName" Value="Docqora" Type="string" />
+        <RegistryValue Root="HKMU" Key="Software\Docqora\Capabilities" Name="ApplicationDescription" Value="Write and design documents; open and save Word files." Type="string" />
+        <RegistryValue Root="HKMU" Key="Software\Docqora\Capabilities" Name="ApplicationIcon" Value="&quot;[#DocqoraExe]&quot;,0" Type="string" />
+        <RegistryValue Root="HKMU" Key="Software\Classes\Applications\docqora.exe" Name="FriendlyAppName" Value="Docqora" Type="string" />
+        <RegistryValue Root="HKMU" Key="Software\Classes\Applications\docqora.exe\shell\open\command" Value="&quot;[#DocqoraExe]&quot; &quot;%1&quot;" Type="string" />
+
+        <ProgId Id="Docqora.Document" Description="Word Document" Icon="DocqoraExe" IconIndex="0" />
+        <RegistryValue Root="HKMU" Key="Software\Classes\Docqora.Document\shell\open\command" Value="&quot;[#DocqoraExe]&quot; &quot;%1&quot;" Type="string" />
+        <RegistryValue Root="HKMU" Key="Software\Classes\.docx\OpenWithProgids" Name="Docqora.Document" Value="" Type="string" />
+        <RegistryValue Root="HKMU" Key="Software\Classes\Applications\docqora.exe\SupportedTypes" Name=".docx" Value="" Type="string" />
+        <RegistryValue Root="HKMU" Key="Software\Docqora\Capabilities\FileAssociations" Name=".docx" Value="Docqora.Document" Type="string" />
+
+        <ProgId Id="Docqora.DocumentMacroEnabled" Description="Word Macro-Enabled Document" Icon="DocqoraExe" IconIndex="0" />
+        <RegistryValue Root="HKMU" Key="Software\Classes\Docqora.DocumentMacroEnabled\shell\open\command" Value="&quot;[#DocqoraExe]&quot; &quot;%1&quot;" Type="string" />
+        <RegistryValue Root="HKMU" Key="Software\Classes\.docm\OpenWithProgids" Name="Docqora.DocumentMacroEnabled" Value="" Type="string" />
+        <RegistryValue Root="HKMU" Key="Software\Classes\Applications\docqora.exe\SupportedTypes" Name=".docm" Value="" Type="string" />
+        <RegistryValue Root="HKMU" Key="Software\Docqora\Capabilities\FileAssociations" Name=".docm" Value="Docqora.DocumentMacroEnabled" Type="string" />
+
+        <ProgId Id="Docqora.Template" Description="Word Template" Icon="DocqoraExe" IconIndex="0" />
+        <RegistryValue Root="HKMU" Key="Software\Classes\Docqora.Template\shell\open\command" Value="&quot;[#DocqoraExe]&quot; &quot;%1&quot;" Type="string" />
+        <RegistryValue Root="HKMU" Key="Software\Classes\.dotx\OpenWithProgids" Name="Docqora.Template" Value="" Type="string" />
+        <RegistryValue Root="HKMU" Key="Software\Classes\Applications\docqora.exe\SupportedTypes" Name=".dotx" Value="" Type="string" />
+        <RegistryValue Root="HKMU" Key="Software\Docqora\Capabilities\FileAssociations" Name=".dotx" Value="Docqora.Template" Type="string" />
+
+        <ProgId Id="Docqora.TemplateMacroEnabled" Description="Word Macro-Enabled Template" Icon="DocqoraExe" IconIndex="0" />
+        <RegistryValue Root="HKMU" Key="Software\Classes\Docqora.TemplateMacroEnabled\shell\open\command" Value="&quot;[#DocqoraExe]&quot; &quot;%1&quot;" Type="string" />
+        <RegistryValue Root="HKMU" Key="Software\Classes\.dotm\OpenWithProgids" Name="Docqora.TemplateMacroEnabled" Value="" Type="string" />
+        <RegistryValue Root="HKMU" Key="Software\Classes\Applications\docqora.exe\SupportedTypes" Name=".dotm" Value="" Type="string" />
+        <RegistryValue Root="HKMU" Key="Software\Docqora\Capabilities\FileAssociations" Name=".dotm" Value="Docqora.TemplateMacroEnabled" Type="string" />
+
+        <ProgId Id="Docqora.LegacyDocument" Description="Legacy Word Document" Icon="DocqoraExe" IconIndex="0" />
+        <RegistryValue Root="HKMU" Key="Software\Classes\Docqora.LegacyDocument\shell\open\command" Value="&quot;[#DocqoraExe]&quot; &quot;%1&quot;" Type="string" />
+        <RegistryValue Root="HKMU" Key="Software\Classes\.doc\OpenWithProgids" Name="Docqora.LegacyDocument" Value="" Type="string" />
+        <RegistryValue Root="HKMU" Key="Software\Classes\Applications\docqora.exe\SupportedTypes" Name=".doc" Value="" Type="string" />
+        <RegistryValue Root="HKMU" Key="Software\Docqora\Capabilities\FileAssociations" Name=".doc" Value="Docqora.LegacyDocument" Type="string" />
+
+        <ProgId Id="Docqora.LegacyTemplate" Description="Legacy Word Template" Icon="DocqoraExe" IconIndex="0" />
+        <RegistryValue Root="HKMU" Key="Software\Classes\Docqora.LegacyTemplate\shell\open\command" Value="&quot;[#DocqoraExe]&quot; &quot;%1&quot;" Type="string" />
+        <RegistryValue Root="HKMU" Key="Software\Classes\.dot\OpenWithProgids" Name="Docqora.LegacyTemplate" Value="" Type="string" />
+        <RegistryValue Root="HKMU" Key="Software\Classes\Applications\docqora.exe\SupportedTypes" Name=".dot" Value="" Type="string" />
+        <RegistryValue Root="HKMU" Key="Software\Docqora\Capabilities\FileAssociations" Name=".dot" Value="Docqora.LegacyTemplate" Type="string" />
+
+        <ProgId Id="Docqora.RichText" Description="Rich Text Document" Icon="DocqoraExe" IconIndex="0" />
+        <RegistryValue Root="HKMU" Key="Software\Classes\Docqora.RichText\shell\open\command" Value="&quot;[#DocqoraExe]&quot; &quot;%1&quot;" Type="string" />
+        <RegistryValue Root="HKMU" Key="Software\Classes\.rtf\OpenWithProgids" Name="Docqora.RichText" Value="" Type="string" />
+        <RegistryValue Root="HKMU" Key="Software\Classes\Applications\docqora.exe\SupportedTypes" Name=".rtf" Value="" Type="string" />
+        <RegistryValue Root="HKMU" Key="Software\Docqora\Capabilities\FileAssociations" Name=".rtf" Value="Docqora.RichText" Type="string" />
+
+        <ProgId Id="Docqora.OpenDocumentText" Description="OpenDocument Text" Icon="DocqoraExe" IconIndex="0" />
+        <RegistryValue Root="HKMU" Key="Software\Classes\Docqora.OpenDocumentText\shell\open\command" Value="&quot;[#DocqoraExe]&quot; &quot;%1&quot;" Type="string" />
+        <RegistryValue Root="HKMU" Key="Software\Classes\.odt\OpenWithProgids" Name="Docqora.OpenDocumentText" Value="" Type="string" />
+        <RegistryValue Root="HKMU" Key="Software\Classes\Applications\docqora.exe\SupportedTypes" Name=".odt" Value="" Type="string" />
+        <RegistryValue Root="HKMU" Key="Software\Docqora\Capabilities\FileAssociations" Name=".odt" Value="Docqora.OpenDocumentText" Type="string" />
+
+        <ProgId Id="Docqora.Markdown" Description="Markdown Document" Icon="DocqoraExe" IconIndex="0" />
+        <RegistryValue Root="HKMU" Key="Software\Classes\Docqora.Markdown\shell\open\command" Value="&quot;[#DocqoraExe]&quot; &quot;%1&quot;" Type="string" />
+        <RegistryValue Root="HKMU" Key="Software\Classes\.md\OpenWithProgids" Name="Docqora.Markdown" Value="" Type="string" />
+        <RegistryValue Root="HKMU" Key="Software\Classes\Applications\docqora.exe\SupportedTypes" Name=".md" Value="" Type="string" />
+
+        <ProgId Id="Docqora.PlainText" Description="Text Document" Icon="DocqoraExe" IconIndex="0" />
+        <RegistryValue Root="HKMU" Key="Software\Classes\Docqora.PlainText\shell\open\command" Value="&quot;[#DocqoraExe]&quot; &quot;%1&quot;" Type="string" />
+        <RegistryValue Root="HKMU" Key="Software\Classes\.txt\OpenWithProgids" Name="Docqora.PlainText" Value="" Type="string" />
+        <RegistryValue Root="HKMU" Key="Software\Classes\Applications\docqora.exe\SupportedTypes" Name=".txt" Value="" Type="string" />
+      </Component>
+
+      <Component Id="DocqoraCli">
+        <File Id="DocqoraCliExe" Source="$(var.BinDir)\docqora-cli.exe" KeyPath="yes" />
+      </Component>
+    </ComponentGroup>
+  </Fragment>
+</Wix>

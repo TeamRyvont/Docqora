@@ -1,0 +1,6 @@
+[alias]
+xtask = "run --package xtask --"
+
+# Interface translations, dictionaries and hyphenation patterns embedded in every build.
+[env]
+CRAFT_I18N_DIR = { value = "i18n", relative = true }
