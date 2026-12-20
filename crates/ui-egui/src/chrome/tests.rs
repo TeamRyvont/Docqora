@@ -977,7 +977,7 @@ fn title_bar_community_button_keeps_accent_fill_and_icon_contrast_in_wide_and_na
             let mut h = crate::test_harness::builder().with_size(egui::vec2(width, 700.0)).build_ui_state(app_frame, a);
             crate::test_harness::frames(&mut h, 10);
 
-            let node = h.get_by_role_and_label(Role::Button, "Community");
+            let node = h.get_by_role_and_label(Role::Button, "GitHub");
             let rect = node.rect();
             assert!(rect.is_positive(), "{theme} {width}: Community button must be laid out");
             if expect_compact {
@@ -1030,14 +1030,14 @@ fn title_bar_community_button_keeps_accent_fill_and_icon_contrast_in_wide_and_na
 
             if !expect_compact {
                 let has_label = shapes.iter().any(|s| match s {
-                    egui::Shape::Text(t) => rect.expand(1.5).contains_rect(s.visual_bounding_rect()) && t.galley.text() == "Community",
+                    egui::Shape::Text(t) => rect.expand(1.5).contains_rect(s.visual_bounding_rect()) && t.galley.text() == "GitHub",
                     _ => false,
                 });
                 assert!(has_label, "{theme} {width}: wide Community pill must paint its \"Community\" label");
             }
 
             // Clicking the button dispatches `ui.community` and opens the community URL.
-            h.get_by_role_and_label(Role::Button, "Community").click();
+            h.get_by_role_and_label(Role::Button, "GitHub").click();
             let mut opened = None;
             for _ in 0..4 {
                 crate::test_harness::step(&mut h);
@@ -1085,7 +1085,7 @@ fn community_icons_distinguish_title_bar_pill_and_ribbon_accent() {
         collect_shapes(&h.output().shapes, &mut shapes);
 
         // 1. Title-bar button uses communityPill icon (single-ink text.on_strong).
-        let title_bar_node = h.get_by_role_and_label(Role::Button, "Community");
+        let title_bar_node = h.get_by_role_and_label(Role::Button, "GitHub");
         let title_bar_rect = title_bar_node.rect();
         assert!(title_bar_rect.is_positive(), "{theme}: Title-bar Community button must be laid out");
 
@@ -1101,7 +1101,7 @@ fn community_icons_distinguish_title_bar_pill_and_ribbon_accent() {
         // 2. Ribbon Help › Docqora on GitHub button uses community icon with class="accent".
         let ribbon_node = h
             .query_all_by_role(Role::Button)
-            .find(|n| n.accesskit_node().label().is_some_and(|l| l.contains("Community")) && n.rect() != title_bar_rect)
+            .find(|n| n.accesskit_node().label().is_some_and(|l| l.contains("GitHub")) && n.rect() != title_bar_rect)
             .expect("Ribbon Docqora on GitHub button");
         let ribbon_rect = ribbon_node.rect();
         assert!(ribbon_rect.is_positive(), "{theme}: Ribbon Docqora on GitHub button must be laid out");
