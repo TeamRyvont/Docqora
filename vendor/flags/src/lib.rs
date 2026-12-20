@@ -61,7 +61,7 @@ pub struct Flag {
 pub const AI_MCP: Flag = Flag {
     id: "AI-MCP",
     title: "AI agents (MCP)",
-    description: "Let AI agents such as Claude, Cursor or LM Studio use the Craft apps through MCP.",
+    description: "Let AI agents such as Claude, Cursor or LM Studio use Docqora through MCP.",
     default: false,
 };
 
