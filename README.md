@@ -4,6 +4,15 @@
 
 <p align="center">A fast, native word processor for Windows, macOS and Linux. Published by <b>Ryvont</b>.</p>
 
+![Docqora being used: typing a document, adding a chart, going through the tabs and switching to the dark theme](docs/images/demo.gif)
+
+[Watch the demo video (MP4)](docs/images/demo.mp4)
+
+| Light | Dark |
+|---|---|
+| ![The editor in the light theme with a document and a chart](docs/images/editor.png) | ![The same document in the dark theme](docs/images/dark.png) |
+| ![An empty document in the light theme](docs/images/start.png) | ![The File page with templates](docs/images/file-page.png) |
+
 ## What it does
 
 - Opens and saves `.docx`, `.odt`, `.rtf`, `.html`, `.md`, `.tex` and `.txt`; opens old `.doc` files; exports PDF.

@@ -48,7 +48,7 @@ def para(style, s, k=3):
 try:
     c('ui.resize', width=1360, height=850); time.sleep(2)
     do('ui.theme', value='light'); still('start.png')
-    do('file.new'); do('ui.backstage', value=False); time.sleep(1)
+    # The app starts with an empty document; file.new would open a second window, which it can't capture.
     do('ui.tab', tab='Home'); do('view.zoom', value=100)
     hold(1)
     para('Title', 'Garden Club Yearbook', 1)
